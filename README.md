@@ -58,3 +58,30 @@
     ]
   }
 }
+3. 元数据模式
+不下载文件，仅检查文件状态。
+
+URL: ?mode=meta&key=file.zip
+
+🔐 派生签名逻辑 (Signature Logic)
+本项目严格遵循 AWS SigV4 派生流程，确保主密钥安全性：
+
+kDate = HMAC-SHA256("AWS4" + SK, DateStamp)
+
+kRegion = HMAC-SHA256(kDate, Region)
+
+kService = HMAC-SHA256(kRegion, "s3")
+
+kSigning = HMAC-SHA256(kService, "aws4_request")
+
+最终生成的 Signature 仅在 24 小时内对当前指定的 Region 和 Service 有效。
+
+⚠️ 注意事项
+空格处理: 前端传参时，空格可由 %20 或 + 表示。
+
+特殊字符: 如果 Key 中包含真正的 + 号，请务必进行 URL 编码为 %2B。
+
+目录占位符: 本网关会自动过滤掉 S3 中大小为 0 的同名文件夹占位对象。
+
+📜 许可证
+MIT License.
